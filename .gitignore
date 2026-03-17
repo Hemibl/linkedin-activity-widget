@@ -1,0 +1,13 @@
+# Cache files (user-specific data)
+*.cache
+widget-cache.json
+
+# Environment files with tokens
+.env
+*.env
+
+# macOS
+.DS_Store
+
+# Übersicht
+.widget-id

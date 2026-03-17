@@ -1,0 +1,25 @@
+{
+  "language": "he",
+  "refresh_interval_ms": 3600000,
+  "tracker_dir": "~/.linkedin-tracker",
+  "token_env_file": "~/.claude/skills/linkedin-poster/.env",
+  "posts_dir": "~/Documents/linkedin-posts",
+  "categories": {
+    "cat1": { "key": "recruiters", "match": ["recruiter", "recruiters"] },
+    "cat2": { "key": "hiring_managers", "match": ["hiring-manager", "hiring-managers", "product-managers"] },
+    "cat3": { "key": "peers", "match": ["peer", "peers", "ops-leaders"] }
+  },
+  "connect_button": {
+    "enabled": true,
+    "label": "+ Connect 25 people",
+    "command": "osascript -e 'tell application \"Terminal\"' -e 'activate' -e 'do script \"claude \\\"/linkedin-networker all 25\\\"\"' -e 'end tell'"
+  },
+  "health_score_weights": {
+    "posted_this_week": 30,
+    "posted_last_14_days": 10,
+    "connections_this_week": 25,
+    "connections_today": 15,
+    "streak_3_plus": 10,
+    "diverse_categories": 10
+  }
+}
