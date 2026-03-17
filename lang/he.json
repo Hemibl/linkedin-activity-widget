@@ -30,5 +30,8 @@
   "no_connections_this_week": "לא שלחת חיבורים השבוע",
   "post_today": "היום",
   "post_yesterday": "אתמול",
-  "post_days_ago": "לפני {n} ימים"
+  "post_days_ago": "לפני {n} ימים",
+  "run_history": "היסטוריית הרצות",
+  "view_summary": "צפה",
+  "no_runs": "אין הרצות עדיין"
 }

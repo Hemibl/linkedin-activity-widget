@@ -30,5 +30,8 @@
   "no_connections_this_week": "No connections sent this week",
   "post_today": "Today",
   "post_yesterday": "Yesterday",
-  "post_days_ago": "{n} days ago"
+  "post_days_ago": "{n} days ago",
+  "run_history": "Run History",
+  "view_summary": "View",
+  "no_runs": "No runs yet"
 }

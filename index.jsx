@@ -316,6 +316,23 @@ function togglePanel(e) {
   if (!el) return
   const panel = el.querySelector("[data-maintenance]")
   if (!panel) return
+  // Close history panel if open
+  const hist = el.querySelector("[data-history]")
+  if (hist) hist.style.display = "none"
+  const isHidden = panel.style.display === "none"
+  panel.style.display = isHidden ? "flex" : "none"
+}
+
+function toggleHistory(e) {
+  e.stopPropagation()
+  let el = e.currentTarget
+  while (el && !el.getAttribute("data-draggable")) el = el.parentElement
+  if (!el) return
+  const panel = el.querySelector("[data-history]")
+  if (!panel) return
+  // Close maintenance panel if open
+  const maint = el.querySelector("[data-maintenance]")
+  if (maint) maint.style.display = "none"
   const isHidden = panel.style.display === "none"
   panel.style.display = isHidden ? "flex" : "none"
 }
@@ -521,8 +538,21 @@ export const render = ({ output }) => {
             <div style={sectionLabel}>{ui.activity_label || "linkedin activity"}</div>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           <div style={timeBadge}>{updated_at}</div>
+          <div
+            data-clickable
+            onClick={toggleHistory}
+            style={{
+              fontFamily: MONO,
+              fontSize: "12px",
+              color: C.muted,
+              cursor: "pointer",
+              padding: "2px 4px",
+              lineHeight: "1",
+            }}
+            title={ui.run_history || "Run History"}
+          >&#9776;</div>
           <div
             data-clickable
             onClick={togglePanel}
@@ -614,6 +644,57 @@ export const render = ({ output }) => {
           })}
         </div>
       )}
+
+      {/* Run History Panel */}
+      <div data-history style={{ ...panelOverlay, maxHeight: "260px", overflowY: "auto" }}>
+        <div style={panelTitle}>{ui.run_history || "Run History"}</div>
+        {(d.summaries || []).length === 0 && (
+          <div style={{ fontFamily: MONO, fontSize: "11px", color: C.muted, textAlign: "center", padding: "8px 0" }}>
+            {ui.no_runs || "No runs yet"}
+          </div>
+        )}
+        {(d.summaries || []).map((s, i) => (
+          <div
+            key={i}
+            style={{
+              ...makePanelBtn(dir),
+              justifyContent: "space-between",
+            }}
+            data-clickable
+            onClick={() => run(`bash "${WIDGET_DIR}/view-summary.sh" "${s.file}"`)}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+              <div style={{ fontFamily: MONO, fontSize: "12px", fontWeight: "600", color: C.text }}>
+                {s.date}
+              </div>
+              <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                <span style={{ fontFamily: MONO, fontSize: "10px", color: C.accent }}>{s.connected} connected</span>
+                <span style={{ fontFamily: MONO, fontSize: "9px", color: C.muted }}>/ {s.reviewed} reviewed</span>
+              </div>
+              <div style={{ display: "flex", gap: "4px", marginTop: "2px" }}>
+                {s.recruiters > 0 && (
+                  <span style={{ fontFamily: MONO, fontSize: "9px", color: C.blue, background: `${C.blue}15`, padding: "1px 5px", borderRadius: "100px" }}>
+                    {s.recruiters}r
+                  </span>
+                )}
+                {s.hiring_managers > 0 && (
+                  <span style={{ fontFamily: MONO, fontSize: "9px", color: C.accent, background: `${C.accent}15`, padding: "1px 5px", borderRadius: "100px" }}>
+                    {s.hiring_managers}hm
+                  </span>
+                )}
+                {s.peers > 0 && (
+                  <span style={{ fontFamily: MONO, fontSize: "9px", color: "#c084fc", background: "#c084fc15", padding: "1px 5px", borderRadius: "100px" }}>
+                    {s.peers}p
+                  </span>
+                )}
+              </div>
+            </div>
+            <span style={{ fontFamily: MONO, fontSize: "10px", color: C.accent, flexShrink: 0 }}>
+              {ui.view_summary || "View"} &#8599;
+            </span>
+          </div>
+        ))}
+      </div>
 
       {/* Maintenance Panel */}
       <div data-maintenance style={panelOverlay}>

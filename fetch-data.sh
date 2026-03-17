@@ -433,6 +433,35 @@ safe_last_comp=$(escape_json "$last_connection_company")
 safe_last_cat=$(escape_json "$last_connection_category")
 safe_connect_cmd=$(escape_json "$connect_command")
 
+# ── Scan for run summaries ───────────────────────────────────────────────────
+summaries_json=""
+summary_count=0
+for sumfile in $(ls "$TRACKER_DIR"/*-summary.md 2>/dev/null | sort -r); do
+  [ -f "$sumfile" ] || continue
+  sum_date=$(basename "$sumfile" | grep -o '^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}')
+  [ -z "$sum_date" ] && continue
+
+  # Extract stats from the summary header
+  sum_connected=$(grep -o '[0-9]* connected' "$sumfile" 2>/dev/null | head -1 | grep -o '[0-9]*')
+  sum_reviewed=$(grep -o '[0-9]* reviewed\|Profiles reviewed: [0-9]*' "$sumfile" 2>/dev/null | head -1 | grep -o '[0-9]*' | tail -1)
+  sum_cats=$(grep -o 'Categories:.*' "$sumfile" 2>/dev/null | head -1)
+  sum_rec=$(echo "$sum_cats" | grep -o '[0-9]* recruiter' | grep -o '[0-9]*')
+  sum_hm=$(echo "$sum_cats" | grep -o '[0-9]* hiring' | grep -o '[0-9]*')
+  sum_peer=$(echo "$sum_cats" | grep -o '[0-9]* peer' | grep -o '[0-9]*')
+
+  [ -z "$sum_connected" ] && sum_connected=0
+  [ -z "$sum_reviewed" ] && sum_reviewed=0
+  [ -z "$sum_rec" ] && sum_rec=0
+  [ -z "$sum_hm" ] && sum_hm=0
+  [ -z "$sum_peer" ] && sum_peer=0
+
+  safe_sumpath=$(escape_json "$sumfile")
+
+  [ $summary_count -gt 0 ] && summaries_json+=","
+  summaries_json+="{\"date\":\"$sum_date\",\"file\":\"$safe_sumpath\",\"connected\":$sum_connected,\"reviewed\":$sum_reviewed,\"recruiters\":$sum_rec,\"hiring_managers\":$sum_hm,\"peers\":$sum_peer}"
+  ((summary_count++))
+done
+
 json=$(cat <<EOF
 {
   "health_score": $health_score,
@@ -493,8 +522,11 @@ json=$(cat <<EOF
     "token_status": "$(escape_json "$ui_token_status")",
     "connect_enabled": $connect_enabled,
     "connect_label": "$(escape_json "$connect_label")",
-    "connect_command": "$safe_connect_cmd"
-  }
+    "connect_command": "$safe_connect_cmd",
+    "run_history": "$(get_str "run_history" "Run History")",
+    "view_summary": "$(get_str "view_summary" "View")"
+  },
+  "summaries": [$summaries_json]
 }
 EOF
 )
