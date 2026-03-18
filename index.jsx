@@ -1,3 +1,5 @@
+import { run } from 'uebersicht'
+
 export const refreshFrequency = 3600000
 
 export const command = `bash "$HOME/Library/Application Support/Übersicht/widgets/linkedin-activity/fetch-data.sh" 2>/dev/null || echo '{"error":true}'`
@@ -307,7 +309,7 @@ const catPill = (color) => ({
 })
 
 // Maintenance panel
-const WIDGET_DIR = `$HOME/Library/Application\\ Support/Übersicht/widgets/linkedin-activity`
+const WIDGET_DIR = "$HOME/Library/Application Support/Übersicht/widgets/linkedin-activity"
 
 function togglePanel(e) {
   e.stopPropagation()
@@ -620,11 +622,11 @@ export const render = ({ output }) => {
       </div>
 
       {/* Connect Button */}
-      {(ui.connect_enabled !== false) && ui.connect_command && (
+      {(ui.connect_enabled !== false) && (
         <div
           style={ctaButton}
           data-clickable
-          onClick={() => { run(ui.connect_command) }}
+          onClick={() => { run("osascript -e 'tell application \"Terminal\"' -e 'activate' -e 'do script \"claude \\\"/linkedin-networker all 25\\\"\"' -e 'end tell'") }}
         >
           {ui.connect_label || "+ Connect 25 people"}
         </div>
@@ -661,7 +663,7 @@ export const render = ({ output }) => {
               justifyContent: "space-between",
             }}
             data-clickable
-            onClick={() => run(`bash "${WIDGET_DIR}/view-summary.sh" "${s.file}"`)}
+            onClick={() => run(`bash "$HOME/Library/Application Support/Übersicht/widgets/linkedin-activity/view-summary.sh" "${s.file}"`)}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
               <div style={{ fontFamily: MONO, fontSize: "12px", fontWeight: "600", color: C.text }}>
